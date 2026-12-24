@@ -1,0 +1,46 @@
+name: Catalogue
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate plugin manifests (no catalogue modification on PR)
+        run: python3 .github/scripts/build_catalogue.py --validate-only
+
+  update-catalogue:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: validate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Rebuild catalogue.json on merge to main
+        run: python3 .github/scripts/build_catalogue.py
+      - name: Commit catalogue.json if changed
+        run: |
+          if git diff --quiet catalogue.json; then
+            echo "catalogue.json already up to date"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add catalogue.json
+          git commit -m "chore: update catalogue.json [skip ci]"
+          git push origin HEAD:main

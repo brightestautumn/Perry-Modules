@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "modules": [
+    {
+      "id": "org.perry.evofox-phantom-air",
+      "slug": "evofox-phantom-air",
+      "name": "EvoFox Phantom Air",
+      "manufacturer": "Amkette / EvoFox",
+      "category": "mouse",
+      "version": "1.0.0",
+      "sdk_abi": "1.0",
+      "status": "tested",
+      "requires_internet": false,
+      "description": "Instant A825 (wired) & S203 (wireless) mouse driver with active-low RGB lighting, 6 DPI stages, custom 6-slot palette, reactive flash, and button table recovery.",
+      "homepage": "https://github.com/brightestautumn/Perry-Modules/tree/main/evofox-phantom-air"
+    }
+  ]
+}

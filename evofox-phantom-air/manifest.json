@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "id": "org.perry.evofox-phantom-air",
+  "slug": "evofox-phantom-air",
+  "name": "EvoFox Phantom Air",
+  "manufacturer": "Amkette / EvoFox",
+  "description": "Instant A825 / S203 mouse driver with active-low RGB lighting, 6 DPI stages, custom palette, reactive flash, and EEPROM recovery (Sandboxed Luau).",
+  "category": "mouse",
+  "version": "1.0.0",
+  "sdk_abi": "1.0",
+  "runtime": "luau",
+  "entry_script": "plugin.luau",
+  "illustration": "assets/device.png",
+  "card_size": "1x1",
+  "requires_internet": false,
+  "homepage": "https://github.com/brightestautumn/Perry-Modules/tree/main/evofox-phantom-air",
+  "matches": [
+    {
+      "bus": "hid",
+      "vid": "0x30fa",
+      "pid": "0x1440",
+      "usage_page": "0xff00"
+    },
+    {
+      "bus": "hid",
+      "vid": "0x30fa",
+      "pid": "0x1e01",
+      "usage_page": "0xff00"
+    },
+    {
+      "bus": "hid",
+      "vid": "0x30fa",
+      "pid": "0x1441",
+      "usage_page": "0xff00"
+    },
+    {
+      "bus": "hid",
+      "vid": "0x30fa",
+      "pid": "0x1442",
+      "usage_page": "0xff00"
+    },
+    {
+      "bus": "hid",
+      "vid": "0x30fa",
+      "pid": "0x1450",
+      "usage_page": "0xff00"
+    },
+    {
+      "bus": "hid",
+      "vid": "0x30fa",
+      "pid": "0x1540",
+      "usage_page": "0xff00"
+    },
+    {
+      "bus": "hid",
+      "vid": "0x30fa",
+      "pid": "0x1040",
+      "usage_page": "0xff00"
+    }
+  ],
+  "capabilities": {
+    "controls": true,
+    "lighting": true,
+    "performance": true,
+    "macros": true,
+    "onboard_profiles": true,
+    "battery": false,
+    "firmware_update": false,
+    "telemetry": true,
+    "keyboard_remap": false
+  },
+  "permissions": [
+    "hid",
+    "uinput",
+    "telemetry"
+  ],
+  "allowed_report_ids": [
+    "0x07"
+  ],
+  "status": "tested"
+}
