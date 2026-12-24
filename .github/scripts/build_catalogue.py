@@ -89,6 +89,7 @@ def collect_modules(repo_root: Path) -> list[dict]:
                 "description": str(m.get("description", "")),
                 "homepage": str(m.get("homepage", "")),
                 "base_url": base_url,
+                "illustration": illustration,
                 "files": files,
                 "download_url": f"{base_url}/manifest.json",
             }
