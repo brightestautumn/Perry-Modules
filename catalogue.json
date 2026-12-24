@@ -11,8 +11,15 @@
       "sdk_abi": "1.0",
       "status": "tested",
       "requires_internet": false,
-      "description": "Instant A825 (wired) & S203 (wireless) mouse driver with active-low RGB lighting, 6 DPI stages, custom 6-slot palette, reactive flash, and button table recovery.",
-      "homepage": "https://github.com/brightestautumn/Perry-Modules/tree/main/evofox-phantom-air"
+      "description": "Instant A825 / S203 mouse driver with active-low RGB lighting, 6 DPI stages, custom palette, reactive flash, and EEPROM recovery (Sandboxed Luau).",
+      "homepage": "https://github.com/brightestautumn/Perry-Modules/tree/main/evofox-phantom-air",
+      "base_url": "https://raw.githubusercontent.com/brightestautumn/Perry-Modules/main/evofox-phantom-air",
+      "files": [
+        "manifest.json",
+        "module.luau",
+        "assets/device.png"
+      ],
+      "download_url": "https://raw.githubusercontent.com/brightestautumn/Perry-Modules/main/evofox-phantom-air/manifest.json"
     }
   ]
 }

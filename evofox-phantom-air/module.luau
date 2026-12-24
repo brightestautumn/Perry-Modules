@@ -1,6 +1,6 @@
 --!nonstrict
 -- Sandboxed Luau driver for EvoFox Phantom Air (Instant A825 Wired / S203 Wireless)
--- Executed inside isolated perry-plugin-host (mlua Luau); all hardware access is brokered via perry.*
+-- Executed inside isolated perry-module-host (mlua Luau); all hardware access is brokered via perry.*
 
 local M = {}
 

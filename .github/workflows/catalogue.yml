@@ -17,8 +17,31 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Validate plugin manifests (no catalogue modification on PR)
+      - name: Validate module manifests (no catalogue modification on PR)
         run: python3 .github/scripts/build_catalogue.py --validate-only
+      - name: Run Luau sandbox check (when perry-module-host release is available)
+        run: |
+          HOST_URL="https://github.com/brightestautumn/Perry-Peripheral-Manager/releases/latest/download/perry-module-host-linux-x86_64"
+          if curl -sfL "$HOST_URL" -o /tmp/perry-module-host; then
+            chmod +x /tmp/perry-module-host
+            python3 - <<'PY'
+          import json, subprocess, sys
+          from pathlib import Path
+          root = Path(".")
+          for entry in sorted(root.iterdir()):
+              mf = entry / "manifest.json"
+              if not entry.is_dir() or entry.name.startswith(".") or not mf.is_file():
+                  continue
+              m = json.loads(mf.read_text(encoding="utf-8"))
+              script = entry / m.get("entry_script", "module.luau")
+              print(f"Checking {script} ...")
+              res = subprocess.run(["/tmp/perry-module-host", "--check", str(script)])
+              if res.returncode != 0:
+                  sys.exit(res.returncode)
+          PY
+          else
+            echo "::notice::No published perry-module-host release binary found yet; skipped Luau sandbox check."
+          fi
 
   update-catalogue:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'

@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
-"""Initialize and validate a Perry Luau plugin package from its manifest.json.
+"""Initialize and validate a Perry Luau module package from its manifest.json.
 
 Usage:
-  ./init_plugin.py <plugin-dir> [--force] [--check]
+  ./init_module.py <module-dir> [--force] [--check]
 
 What it does:
-  1. Reads and validates `<plugin-dir>/manifest.json` (id, slug, category, matches,
+  1. Reads and validates `<module-dir>/manifest.json` (id, slug, category, matches,
      capabilities, permissions, status: tested | untested | unverified).
   2. Creates `assets/` if absent.
-  3. Generates a sandboxed ABI 1.0 Luau `plugin.luau` scaffold matched to the
+  3. Generates a sandboxed ABI 1.0 Luau `module.luau` scaffold matched to the
      device category's standardized Perry tabs (never overwrites unless --force).
-  4. Optionally runs `perry-plugin-host --check` when available (--check).
+  4. Optionally runs `perry-module-host --check` when available (--check).
 
 Note: `catalogue.json` is never modified locally — GitHub Actions updates it
-automatically only when a plugin PR is merged into `main`.
+automatically only when a module PR is merged into `main`.
 """
 
 from __future__ import annotations
@@ -41,12 +41,12 @@ def parse_hex_or_int(val, field: str) -> int:
     raise ValueError(f"Expected int or hex string for {field}, got {val!r}")
 
 
-def validate_manifest(m: dict, plugin_dir: Path) -> dict:
+def validate_manifest(m: dict, module_dir: Path) -> dict:
     mid = str(m.get("id", "")).strip()
     if not SAFE_ID_RE.match(mid) or ".." in mid:
         raise ValueError(f"Invalid manifest id: {mid!r}")
 
-    slug = str(m.get("slug") or plugin_dir.name).strip()
+    slug = str(m.get("slug") or module_dir.name).strip()
     if not SAFE_ID_RE.match(slug) or ".." in slug:
         raise ValueError(f"Invalid manifest slug: {slug!r}")
 
@@ -78,7 +78,7 @@ def validate_manifest(m: dict, plugin_dir: Path) -> dict:
     m.setdefault("version", "0.1.0")
     m.setdefault("sdk_abi", "1.0")
     m.setdefault("runtime", "luau")
-    m.setdefault("entry_script", "plugin.luau")
+    m.setdefault("entry_script", "module.luau")
     m.setdefault("requires_internet", False)
     m.setdefault("card_size", "1x1")
     m.setdefault("permissions", ["hid"])
@@ -129,12 +129,30 @@ def build_luau_scaffold(m: dict) -> str:
     if is_audio:
         perf_items = '{ key = "volume", label = "Monitoring Level", unit = "%", type = "slider", min_val = 0, max_val = 100, step = 1 }'
         perf_title = "Audio Controls"
+        state_extra = """    volume = 70,"""
     elif is_monitor:
         perf_items = '{ key = "brightness", label = "Display Brightness", unit = "%", type = "slider", min_val = 0, max_val = 100, step = 1 }'
         perf_title = "Display Controls"
+        state_extra = """    brightness = 80,"""
     else:
-        perf_items = '{ key = "polling_rate", label = "Polling Rate", unit = "Hz", type = "segmented", choices = { {"125", "125 Hz"}, {"500", "500 Hz"}, {"1000", "1000 Hz"} } }'
+        perf_items = (
+            '{ key = "dpi_stages", label = "DPI Stages", unit = "DPI", type = "dpi_stages", '
+            'min_val = 400, max_val = 12800, step = 100, '
+            'discrete_steps = { 400, 800, 1200, 1600, 2400, 3200, 4800, 6400, 12800 } }, '
+            '{ key = "polling_rate", label = "Polling Rate", unit = "Hz", type = "segmented", '
+            'choices = { {"125", "125 Hz"}, {"250", "250 Hz"}, {"500", "500 Hz"}, {"1000", "1000 Hz"} } }, '
+            '{ key = "double_click_ms", label = "Double Click Speed", unit = "ms", type = "slider", '
+            'min_val = 8, max_val = 300, step = 1 }'
+        )
         perf_title = "Performance Tuning"
+        state_extra = """    polling_rate = 1000,
+    double_click_ms = 200,
+    active_dpi_stage = 0,
+    dpi_stages = {
+      { value = 800,  enabled = true, color = "#FF0000" },
+      { value = 1600, enabled = true, color = "#FFFF00" },
+      { value = 3200, enabled = true, color = "#00FF00" },
+    },"""
 
     perf_block = ""
     if has_perf:
@@ -147,7 +165,7 @@ def build_luau_scaffold(m: dict) -> str:
     }},"""
 
     return f"""--!nonstrict
--- Auto-initialized from manifest.json by init_plugin.py
+-- Auto-initialized from manifest.json by init_module.py
 -- Module: {mid} ({name}) · category={cat} · status={status}
 
 local M = {{}}
@@ -155,15 +173,15 @@ local VERIFIED_HW = {"true" if verified else "false"}
 
 local function default_state()
   return {{
-    polling_rate = 500,
-    volume = 70,
-    brightness = 80,
+{state_extra}
     lighting = {{
       mode = "single_static",
       color = "#00BFA5",
       brightness = 80,
       speed = 3,
       user_colors = {{ "#FF0000", "#FFFF00", "#00FF00", "#00FFFF", "#0000FF", "#FF00FF" }},
+      mode_palettes = {{}},
+      mode_colors = {{}},
     }},
   }}
 end
@@ -221,24 +239,24 @@ return M
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Initialize a Perry Luau plugin from manifest.json")
-    ap.add_argument("plugin_dir", type=Path, help="Path to plugin directory containing manifest.json")
+    ap = argparse.ArgumentParser(description="Initialize a Perry Luau module from manifest.json")
+    ap.add_argument("module_dir", type=Path, help="Path to module directory containing manifest.json")
     ap.add_argument("--force", action="store_true", help="Overwrite existing entry script")
-    ap.add_argument("--check", action="store_true", help="Run perry-plugin-host --check on generated script")
+    ap.add_argument("--check", action="store_true", help="Run perry-module-host --check on generated script")
     args = ap.parse_args()
 
-    plugin_dir = args.plugin_dir.resolve()
-    manifest_path = plugin_dir / "manifest.json"
+    module_dir = args.module_dir.resolve()
+    manifest_path = module_dir / "manifest.json"
     if not manifest_path.is_file():
-        print(f"ERROR: manifest.json not found in {plugin_dir}", file=sys.stderr)
+        print(f"ERROR: manifest.json not found in {module_dir}", file=sys.stderr)
         return 1
 
     raw = json.loads(manifest_path.read_text(encoding="utf-8"))
-    manifest = validate_manifest(raw, plugin_dir)
+    manifest = validate_manifest(raw, module_dir)
     manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
-    (plugin_dir / "assets").mkdir(exist_ok=True)
+    (module_dir / "assets").mkdir(exist_ok=True)
 
-    entry_path = plugin_dir / manifest["entry_script"]
+    entry_path = module_dir / manifest["entry_script"]
     if entry_path.exists() and not args.force:
         print(f"Kept existing {entry_path.name} (pass --force to overwrite)")
     else:
@@ -247,7 +265,7 @@ def main() -> int:
         print(f"Initialized {entry_path}")
 
     if args.check:
-        host = shutil.which("perry-plugin-host") or str(Path.home() / ".local/bin/perry-plugin-host")
+        host = shutil.which("perry-module-host") or str(Path.home() / ".local/bin/perry-module-host")
         if os.path.isfile(host):
             res = subprocess.run([host, "--check", str(entry_path)], capture_output=True, text=True)
             if res.returncode != 0:
@@ -255,7 +273,7 @@ def main() -> int:
                 return res.returncode
             print(f"Static check passed: {entry_path}")
         else:
-            print("WARNING: perry-plugin-host not found; skipped --check")
+            print("WARNING: perry-module-host not found; skipped --check")
 
     return 0
 

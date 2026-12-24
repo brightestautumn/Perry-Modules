@@ -9,7 +9,7 @@
   "version": "1.0.0",
   "sdk_abi": "1.0",
   "runtime": "luau",
-  "entry_script": "plugin.luau",
+  "entry_script": "module.luau",
   "illustration": "assets/device.png",
   "card_size": "1x1",
   "requires_internet": false,
